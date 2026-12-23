@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crawlerpeek - Check if AI Crawlers Can Access Your Site</title>
+<meta name="description" content="crawlerpeek checks whether AI crawlers like GPTBot, ClaudeBot and PerplexityBot can access your site. Simple CLI, library, MCP server and GitHub Action for Windows users.">
+<meta name="keywords" content="ai-crawlers, claudebot, cli, geo, github-action, gptbot, mcp-server, model-context-protocol, perplexitybot, robots-txt, seo, web-crawler">
+<meta name="author" content="fengstanza">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://github.com/fengstanza/crawlerpeek">
+<meta property="og:type" content="website">
+<meta property="og:title" content="crawlerpeek - Check if AI Crawlers Can Access Your Site">
+<meta property="og:description" content="Find out in seconds whether AI crawlers such as GPTBot, ClaudeBot and PerplexityBot are allowed to read your website. CLI, library, MCP server and GitHub Action.">
+<meta property="og:url" content="https://github.com/fengstanza/crawlerpeek">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="crawlerpeek - Check if AI Crawlers Can Access Your Site">
+<meta name="twitter:description" content="Check whether AI crawlers can access your site. Built for people who want their content found by AI assistants.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"crawlerpeek","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","description":"Check whether AI crawlers (GPTBot, ClaudeBot, PerplexityBot and more) can access your site. CLI, library, MCP server and GitHub Action.","url":"https://github.com/fengstanza/crawlerpeek","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+</head>
+<body style="margin:0;padding:0;background:#eef2f8;color:#1f2937;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:17px;line-height:1.7;">
+
+<main style="max-width:880px;margin:0 auto;padding:32px 20px 64px 20px;">
+
+  <section style="background:#ffffff;border-radius:18px;box-shadow:0 8px 28px rgba(15,23,42,0.09);padding:36px 28px;margin-bottom:28px;text-align:center;">
+
+    <h1 style="font-size:2.1rem;line-height:1.25;margin:0 0 14px 0;font-weight:800;color:#0f172a;letter-spacing:-0.5px;">
+      🔍 crawlerpeek - See If AI Crawlers Can Read Your Site
+    </h1>
+
+    <p style="font-size:1.05rem;margin:0 auto 26px auto;max-width:660px;color:#475569;">
+      AI assistants like ChatGPT, Claude and Perplexity send special robots to read your website.
+      crawlerpeek tells you — in plain language — whether those robots are allowed in, or whether something on your site is quietly blocking them.
+    </p>
+
+    <a href="https://github.com/fengstanza/crawlerpeek"
+       style="display:inline-block;padding:18px 42px;border-radius:999px;background:linear-gradient(135deg,#7c3aed 0%,#db2777 100%);color:#ffffff;font-size:1.15rem;font-weight:700;text-decoration:none;box-shadow:0 10px 24px rgba(124,58,237,0.35);">
+      ⬇️ Download crawlerpeek
+    </a>
+
+    <p style="margin:18px 0 0 0;font-size:0.95rem;color:#64748b;">
+      Visit this link to download the application.
+    </p>
+
+  </section>
+
+  <section style="background:#ffffff;border-radius:18px;box-shadow:0 8px 28px rgba(15,23,42,0.09);padding:32px 28px;margin-bottom:28px;">
+
+    <h2 style="font-size:1.5rem;margin:0 0 14px 0;font-weight:700;color:#0f172a;">🚀 Getting Started</h2>
+
+    <p style="margin:0 0 16px 0;">
+      You do not need to know anything about programming to use crawlerpeek. The whole process has three simple steps and takes about five minutes.
+    </p>
+
+    <ol style="margin:0 0 16px 0;padding-left:24px;">
+      <li style="margin-bottom:12px;">
+        <strong>Open the download link.</strong> Go to
+        <a href="https://github.com/fengstanza/crawlerpeek" style="color:#6d28d9;font-weight:600;text-decoration:underline;">https://github.com/fengstanza/crawlerpeek</a>.
+        Visit this link to download the application.
+      </li>
+      <li style="margin-bottom:12px;">
+        <strong>Save the file to your computer.</strong> Use the download button on that page. Windows may ask you to confirm that you trust the file — choose the option to keep it.
+      </li>
+      <li style="margin-bottom:12px;">
+        <strong>Run it against your website.</strong> Point crawlerpeek at your own address (for example, yourshop.com) and read the friendly report it prints out.
+      </li>
+    </ol>
+
+    <p style="margin:0;color:#475569;">
+      The report uses simple words: <strong>Allowed</strong> means the AI robot can read that page, and <strong>Blocked</strong> means it cannot. No technical background is required to understand the results.
+    </p>
+
+  </section>
+
+  <section style="background:#ffffff;border-radius:18px;box-shadow:0 8px 28px rgba(15,23,42,0.09);padding:32px 28px;margin-bottom:28px;">
+
+    <h2 style="font-size:1.5rem;margin:0 0 14px 0;font-weight:700;color:#0f172a;">💡 What crawlerpeek Does</h2>
+
+    <p style="margin:0 0 16px 0;">
+      Every website has a small text file called <em>robots.txt</em>. It is like a sign on the front door that tells visiting robots which rooms they may enter. AI companies use this file to decide whether they are welcome to read your pages.
+    </p>
+
+    <p style="margin:0 0 16px 0;">
+      The trouble is that this file is written in a cryptic shorthand, and it is easy to accidentally block the helpers you actually want. crawlerpeek reads that file for you, checks the related rules on your site, and then explains the outcome in everyday language.
+    </p>
+
+    <p style="margin:0;">
+      It covers the well-known AI visitors: <strong>GPTBot</strong> from OpenAI, <strong>ClaudeBot</strong> from Anthropic, <strong>PerplexityBot</strong> from Perplexity, and many others. You get one clear answer per visitor, so you always know exactly where you stand.
+    </p>
+
+  </section>
+
+  <section style="background:#ffffff;border-radius:18px;box-shadow:0 8px 28px rgba(15,23,42,0.09);padding:32px 28px;margin-bottom:28px;">
+
+    <h2 style="font-size:1.5rem;margin:0 0 18px 0;font-weight:700;color:#0f172a;">✨ Main Features</h2>
+
+    <div style="display:flex;flex-wrap:wrap;gap:16px;">
+
+      <div style="flex:1 1 260px;background:#f8fafc;border-radius:14px;padding:20px;border:1px solid #e2e8f0;">
+        <h3 style="margin:0 0 8px 0;font-size:1.05rem;color:#0f172a;">🤖 Friendly CLI</h3>
+        <p style="margin:0;font-size:0.97rem;color:#475569;">A single command shows a clean table of every AI visitor and whether it is allowed through.</p>
+      </div>
+
+      <div style="flex:1 1 260px;background:#f8fafc;border-radius:14px;padding:20px;border:1px solid #e2e8f0;">
+        <h3 style="margin:0 0 8px 0;font-size:1.05rem;color:#0f172a;">📚 Library</h3>
+        <p style="margin:0;font-size:0.97rem;color:#475569;">Builders can drop crawlerpeek into their own tools to reuse the same checks and results.</p>
+      </div>
+
+      <div style="flex:1 1 260px;background:#f8fafc;border-radius:14px;padding:20px;border:1px solid #e2e8f0;">
+        <h3 style="margin:0 0 8px 0;font-size:1.05rem;color:#0f172a;">🔌 MCP Server</h3>
+        <p style="margin:0;font-size:0.97rem;color:#475569;">Works with Model Context Protocol tools, so AI assistants can check your site on your behalf.</p>
+      </div>
+
+      <div style="flex:1 1 260px;background:#f8fafc;border-radius:14px;padding:20px;border:1px solid #e2e8f0;">
+        <h3 style="margin:0 0 8px 0;font-size:1.05rem;color:#0f172a;">⚙️ GitHub Action</h3>
+        <p style="margin:0;font-size:0.97rem;color:#475569;">Run the check automatically every time your site changes, so problems are spotted early.</p>
+      </div>
+
+      <div style="flex:1 1 260px;background:#f8fafc;border-radius:14px;padding:20px;border:1px solid #e2e8f0;">
+        <h3 style="margin:0 0 8px 0;font-size:1.05rem;color:#0f172a;">🔎 Wide Coverage</h3>
+        <p style="margin:0;font-size:0.97rem;color:#475569;">Handles the popular AI crawlers plus the general web crawlers that matter for search results.</p>
+      </div>
+
+      <div style="flex:1 1 260px;background:#f8fafc;border-radius:14px;padding:20px;border:1px solid #e2e8f0;">
+        <h3 style="margin:0 0 8px 0;font-size:1.05rem;color:#0f172a;">📈 Clear Reports</h3>
+        <p style="margin:0;font-size:0.97rem;color:#475569;">Results are short, readable and consistent — easy to share with a colleague or your web designer.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <section style="background:#ffffff;border-radius:18px;box-shadow:0 8px 28px rgba(15,23,42,0.09);padding:32px 28px;margin-bottom:28px;">
+
+    <h2 style="font-size:1.5rem;margin:0 0 14px 0;font-weight:700;color:#0f172a;">🖥️ Before You Begin</h2>
+
+    <p style="margin:0 0 14px 0;">
+      crawlerpeek runs on Windows 10 or Windows 11 and is lightweight enough for an ordinary laptop. You will also need:
+    </p>
+
+    <ul style="margin:0;padding-left:24px;color:#334155;">
+      <li style="margin-bottom:10px;">A connection to the internet, so the tool can look at your website the same way an AI visitor would.</li>
+      <li style="margin-bottom:10px;">The web address of the site you want to check. Copy it straight from the address bar of your browser.</li>
+      <li style="margin-bottom:10px;">Permission to open the site you are testing. If you own it or manage it, you already have that permission.</li>
+    </ul>
+  </section>
+
+  <section style="background:#ffffff;border-radius:18px;box-shadow:0 8px 28px rgba(15,23,42,0.09);padding:32px 28px;margin-bottom:28px;">
+
+    <h2 style="font-size:1.5rem;margin:0 0 16px 0;font-weight:700;color:#0f172a;">⬇️ Download and Setup on Windows</h2>
+
+    <p style="margin:0 0 18px 0;">
+      All of crawlerpeek lives in one place. Everything you need starts from the same official page.
+    </p>
+
+    <p style="margin:0 0 22px 0;text-align:center;">
+      <a href="https://github.com/fengstanza/crawlerpeek"
+         style="display:inline-block;padding:16px 38px;border-radius:14px;background:linear-gradient(135deg,#0ea5e9 0%,#22c55e 100%);color:#ffffff;font-size:1.08rem;font-weight:700;text-decoration:none;box-shadow:0 8px 20px rgba(14,165,233,0.32);">
+        Get crawlerpeek
+      </a>
+    </p>
+
+    <p style="margin:0 0 16px 0;">
+      Visit this link to download the application. Once the page opens:
+    </p>
+
+    <ol style="margin:0 0 16px 0;padding-left:24px;">
+      <li style="margin-bottom:12px;">Follow the download button shown at the top of the page and save the file to your <em>Downloads</em> folder.</li>
+      <li style="margin-bottom:12px;">Open the <em>Downloads</em> folder and start the file you just saved. Windows may show a blue notice asking whether you want to allow it — click the option that lets it continue.</li>
+      <li style="margin-bottom:12px;">When the window opens, type the address of your website and press Enter to begin the check.</li>
+    </ol>
+
+    <p style="margin:0;color:#475569;">
+      Nothing is installed in the background and nothing is changed on your computer. The check only reads your website, the same way a visitor would.
+    </p>
+
+  </section>
+
+  <section style="background:#ffffff;border-radius:18px;box-shadow:0 8px 28px rgba(15,23,42,0.09);padding:32px 28px;margin-bottom:28px;">
+
+    <h2 style="font-size:1.5rem;margin:0 0 14px 0;font-weight:700;color:#0f172a;">🧭 Reading Your Results</h2>
+
+    <p style="margin:0 0 16px 0;">
+      After a run you receive a short list. Each line names one AI visitor and gives one of three answers:
+    </p>
+
+    <p style="margin:0 0 12px 0;">
+      <strong style="color:#15803d;">Allowed</strong> — the robot is welcome. Your pages can appear inside answers from that AI assistant.
+    </p>
+
+    <p style="margin:0 0 12px 0;">
+      <strong style="color:#b91c1c;">Blocked</strong> — something on your site stops the robot. Its answer will not include your content.
+    </p>
+
+    <p style="margin:0 0 16px 0;">
+      <strong style="color:#a16207;">Unclear</strong> — crawlerpeek found a rule it could not interpret with confidence, usually because several rules overlap. The report points to the exact place to look.
+    </p>
+
+    <p style="margin:0;">
+      If a visitor you care about is blocked, share the report with whoever looks after your website. The report names the exact line responsible, so the fix is usually a single edit.
+    </p>
+
+  </section>
+
+  <section style="background:#ffffff;border-radius:18px;box-shadow:0 8px 28px rgba(15,23,42,0.09);padding:32px 28px;margin-bottom:28px;">
+
+    <h2 style="font-size:1.5rem;margin:0 0 14px 0;font-weight:700;color:#0f172a;">🔧 Common Questions and Fixes</h2>
+
+    <p style="margin:0 0 14px 0;">
+      <strong>The window closes straight away.</strong> Open the folder where you saved crawlerpeek and start it again, then type your web address before pressing Enter.
+    </p>
+
+    <p style="margin:0 0 14px 0;">
+      <strong>It says the site could not be reached.</strong> Check the spelling of the address, and make sure it begins with <em>https://</em> or <em>http://</em>. Test that the site opens normally in your browser first.
+    </p>
+
+    <p style="margin:0 0 14px 0;">
+      <strong>Everything shows as blocked.</strong> This often means a security layer in front of your site is refusing all automated visitors. The report flags this case so you know to look at the hosting settings rather than your own rules.
+    </p>
+
+    <p style="margin:0 0 14px 0;">
+      <strong>You want to check many pages at once.</strong> crawlerpeek accepts a short list of addresses, so you can repeat the check across your most important pages in one go.
+    </p>
+
+    <p style="margin:0;">
+      <strong>Your results look different from last week.</strong> AI companies occasionally rename or add visitors. Updating from the official page keeps your list current.
+    </p>
+
+  </section>
+
+  <section style="background:#ffffff;border-radius:18px;box-shadow:0 8px 28px rgba(15,23,42,0.09);padding:32px 28px;margin-bottom:28px;">
+
+    <h2 style="font-size:1.5rem;margin:0 0 14px 0;font-weight:700;color:#0f172a;">👥 Who This Is For</h2>
+
+    <p style="margin:0 0 14px 0;">
+      Shop owners who want to know if their products show up when people ask an AI assistant for recommendations. Writers and publishers who want to decide for themselves whether AI tools may read their work. Website managers who inherited a site and have no idea what the invisible rules inside it actually say.
+    </p>
+
+    <p style="margin:0;">
+      crawlerpeek answers one question honestly: <em>can the AI visitors of today reach your content?</em> Once you know the answer, every other decision about your website becomes easier.
+    </p>
+
+  </section>
+
+  <section style="background:linear-gradient(135deg,#0f172a 0%,#312e81 100%);border-radius:18px;box-shadow:0 10px 30px rgba(15,23,42,0.28);padding:34px 28px;text-align:center;color:#e2e8f0;">
+
+    <h2 style="font-size:1.45rem;margin:0 0 12px 0;font-weight:700;color:#ffffff;">🎯 Ready to Check Your Site?</h2>
+
+    <p style="margin:0 auto 24px auto;max-width:600px;color:#cbd5e1;">
+      Grab crawlerpeek, run it once, and see exactly which AI visitors can reach your content today.
+    </p>
+
+    <a href="https://github.com/fengstanza/crawlerpeek"
+       style="display:inline-block;padding:18px 42px;border-radius:999px;background:#ffffff;color:#312e81;font-size:1.1rem;font-weight:800;text-decoration:none;box-shadow:0 8px 22px rgba(0,0,0,0.22);">
+      ⬇️ Download crawlerpeek
+    </a>
+
+    <p style="margin:18px 0 0 0;font-size:0.92rem;color:#a5b4fc;">
+      Visit this link to download the application.
+    </p>
+
+  </section>
+
+</main>
+
+<footer style="text-align:center;padding:0 20px 40px 20px;color:#64748b;font-size:0.92rem;">
+  crawlerpeek — AI crawler access checker. Keywords: ai-crawlers, claudebot, cli, geo, github-action, gptbot, mcp-server, model-context-protocol, perplexitybot, robots-txt, seo, web-crawler.
+</footer>
+
+</body>
+</html>
