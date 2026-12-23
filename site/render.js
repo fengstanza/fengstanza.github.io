@@ -268,17 +268,42 @@ function figure(id, results) {
   return r && has(r) ? `${year ? `${year} ` : ""}${has(r)}` : "";
 }
 
+const SIZE = ["Market cap", "Revenue", "Daily trades and liquidity"];
+
+/** One route's cell for the three size rules: compulsory lines, or for NSE SME to BSE "option A OR option B" with one result. */
+function sizeCell(route, results) {
+  const line = (title) => {
+    const [text, id] = DIFFERENCES.find(([t]) => t === title)[1][route] || [];
+    if (!text) return "";
+    const own = results ? figure(id, results) : "";
+    return `<div class="need-line"><b>${title}:</b> ${esc(text.replace(" Compulsory.", ""))}${own ? `<div class="small">Company has: ${own}</div>` : ""}${results ? `<div>${mark(differenceStatus(id, results))}</div>` : ""}</div>`;
+  };
+  const label = `${ROUTES[route].from} to ${ROUTES[route].to}`;
+  if (route !== "NSE>BSE") return `<td data-l="${label}">${line("Revenue") ? `<p class="either-head">Both are needed</p>${line("Market cap")}${line("Revenue")}`
+    : `<p class="either-head">Only market cap is needed</p>${line("Market cap")}`}</td>`;
+  const c = results?.find((r) => r.id === "bse_2"), a = c?.a_status, b = c?.b_status;
+  const met = a === "PASS" && b === "PASS" ? "both options are met" : a === "PASS" ? "option A is met, so option B is not needed" : b === "PASS" ? "option B is met, so option A is not needed"
+    : a === "FAIL" && b === "FAIL" ? "neither option is met" : "no option is confirmed yet";
+  return `<td data-l="${label}"><p class="either-head">Only one of these two options is needed</p>
+<div class="choice"><h4>Option A: market cap and trading</h4>${line("Market cap")}${line("Daily trades and liquidity")}</div>
+<div class="or-line"><span>OR</span></div>
+<div class="choice"><h4>Option B: revenue alone</h4>${line("Revenue")}</div>${c ? `<p class="either-result">Result: ${mark(c.status)}, ${met}.</p>` : ""}</td>`;
+}
+
 /** Table of the rules that differ between routes; with data it also shows the company's figures. */
 export function differences(routes, data) {
   const results = data ? Object.fromEntries(routes.map((r) => [r, check(r, data)])) : null;
-  const rows = DIFFERENCES.filter(([, per]) => routes.some((r) => per[r])).map(([title, per]) =>
+  // BSE takes one of two options from NSE SME companies. Market cap, revenue and trading then share one row, so the OR is visible.
+  const merged = routes.includes("NSE>BSE") ? SIZE : [];
+  const first = merged.length ? `<tr><th scope="row">Market cap, revenue and trading</th>${routes.map((r) => sizeCell(r, results?.[r])).join("")}</tr>` : "";
+  const rows = DIFFERENCES.filter(([title, per]) => !merged.includes(title) && routes.some((r) => per[r])).map(([title, per]) =>
     `<tr><th scope="row">${esc(title)}</th>${routes.map((route) => {
       const label = `${ROUTES[route].from} to ${ROUTES[route].to}`;
       if (!per[route]) return `<td data-l="${label}" class="none">No such rule</td>`;
       const [text, id] = per[route], own = results ? figure(id, results[route]) : "";
       return `<td data-l="${label}">${esc(text)}${own ? `<div class="small">Company has: ${own}</div>` : results ? "<br>" : ""}${results ? mark(differenceStatus(id, results[route])) : ""}</td>`;
     }).join("")}</tr>`);
-  return `<table class="diff"><thead><tr><th>Rule</th>${routes.map((r) => `<th>${ROUTES[r].from} to ${ROUTES[r].to}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
+  return `<table class="diff"><thead><tr><th>Rule</th>${routes.map((r) => `<th>${ROUTES[r].from} to ${ROUTES[r].to}</th>`).join("")}</tr></thead><tbody>${first}${rows.join("")}</tbody></table>`;
 }
 
 // ── Money over the years ────────────────────────────────────────────────────

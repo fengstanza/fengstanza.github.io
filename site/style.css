@@ -118,6 +118,13 @@ thead th { font-size: 13px; color: var(--soft); font-weight: normal; border-bott
 .diff th[scope], .figures th[scope] { font-weight: bold; }
 .diff .none { color: var(--soft); }
 .diff td { font-size: 15px; }
+.either-head { font-weight: bold; margin: 0 0 6px; }
+.choice { border: 1px solid var(--line); padding: 10px 12px; }
+.choice h4 { margin: 0; font-size: 15px; color: var(--navy); }
+.need-line { margin-top: 8px; }
+.or-line { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-weight: bold; }
+.or-line::before, .or-line::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.either-result { margin: 10px 0 0; }
 .figures { min-width: 560px; font-variant-numeric: tabular-nums; }
 .figures td, .figures thead th:not(:first-child) { text-align: right; padding-right: 0; padding-left: 18px; }
 

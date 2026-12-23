@@ -386,10 +386,10 @@ export const explain = (title) => (EXPLAIN.find(([p]) => p.test(title)) || [])[1
 
 export const DIFFERENCES = [
   ["Market cap", { "NSE>NSE": ["₹100 Cr or more (3 months). Compulsory.", "nse_2"], "BSE>NSE": ["₹25 Cr or more (3 months). Compulsory.", "nso_2"],
-    "NSE>BSE": ["Option A: ₹1,000 Cr (6 months), together with the trading rules.", "bse_2_mktcap"], "BSE>BSE": ["₹100 Cr or more (3 months). Compulsory.", "bsd_2"] }],
+    "NSE>BSE": ["₹1,000 Cr or more (6 months).", "bse_2_mktcap"], "BSE>BSE": ["₹100 Cr or more (3 months). Compulsory.", "bsd_2"] }],
   ["Revenue", { "NSE>NSE": ["More than ₹100 Cr in the last year. Compulsory.", "nse_3"],
-    "NSE>BSE": ["Option B: ₹100 Cr or more in each of 3 years. Replaces all of option A.", "option_b"], "BSE>BSE": ["₹100 Cr or more in the last year. Compulsory.", "bsd_3"] }],
-  ["Daily trades and liquidity", { "NSE>BSE": ["Option A, together with market cap: 5% of shares traded in 6 months, traded on 80% of days, turnover ₹10 lakh average and ₹5 lakh minimum, 50 trades average and 25 minimum.", "trading"] }],
+    "NSE>BSE": ["₹100 Cr or more in each of 3 years.", "option_b"], "BSE>BSE": ["₹100 Cr or more in the last year. Compulsory.", "bsd_3"] }],
+  ["Daily trades and liquidity", { "NSE>BSE": ["In 6 months: 5% of shares traded, trades on 80% of days, turnover ₹10 lakh average and ₹5 lakh minimum, 50 trades average and 25 minimum.", "trading"] }],
   ["Operating profit (EBITDA)", { "NSE>NSE": ["Positive in any 2 of 3 years.", "nse_4"], "BSE>NSE": ["Positive in all 3 years.", "nso_3"],
     "NSE>BSE": ["3-year average ₹15 Cr, at least ₹10 Cr every year.", "bse_4"], "BSE>BSE": ["At least ₹1 Cr in each of 3 years.", "bsd_4"] }],
   ["Profit after tax", { "BSE>NSE": ["Positive in the last year.", "nso_4"] }],
@@ -402,7 +402,7 @@ export const DIFFERENCES = [
   ["Business consistency", { "NSE>BSE": ["Same business for 3 years.", "bse_16"] }],
 ];
 
-/** Status of one cell of the comparison: PASS, FAIL, MANUAL or SKIP (the other option already passes). */
+/** Status of one cell of the comparison: PASS, FAIL or MANUAL. */
 export function differenceStatus(id, results) {
   const by = Object.fromEntries(results.map((r) => [r.id, r]));
   const choice = by.bse_2 || {};
@@ -410,7 +410,5 @@ export function differenceStatus(id, results) {
   if (id === "option_b") status = choice.b_status;
   else if (id === "trading") status = all(results.filter((r) => /^bse_3[a-f]_/.test(r.id)));
   else status = by[id]?.status;
-  if (status !== "PASS" && ["bse_2_mktcap", "trading"].includes(id) && choice.b_status === "PASS") return "SKIP";
-  if (status !== "PASS" && id === "option_b" && choice.a_status === "PASS") return "SKIP";
   return status || "MANUAL";
 }
