@@ -6,11 +6,13 @@ export const ROUTES = {
   "NSE>NSE": { from: "NSE SME", to: "NSE main board",
     source: "NSE circular 0680/2025 (NSE/CML/67671) of 24 April 2025, in force from 1 May 2025",
     doc: ["https://nsearchives.nseindia.com/content/circulars/CML67671.pdf", "NSE circular NSE/CML/67671 (PDF)"] },
-  "NSE>BSE": { from: "NSE SME", to: "BSE main board",
-    source: "BSE notice 20260223-19, Annexure A, in force from 1 March 2026 (direct listing)",
+  // For BSE, an NSE SME company comes from another exchange. Going to BSE alone is a "direct listing" (₹1,000 Cr).
+  // Applying to NSE and BSE together needs none of these rules (bseWays in render.js).
+  "NSE>BSE": { from: "NSE SME", to: "BSE main board alone (direct listing)",
+    source: "BSE notice 20260223-19, Annexure A, “direct listing”, in force from 1 March 2026",
     doc: ["https://www.bseindia.com/downloads1/SME_companies_migration_to_Main_Board.pdf", "BSE eligibility criteria, 1 March 2026 (PDF)"],
-    note: "Another way: if the company applies to the NSE main board and to BSE at the same time, BSE treats its own " +
-          "migration criteria as met once NSE gives in-principle approval (BSE notice 20261202-11, note i)." },
+    note: "These rules are only for a company that goes to BSE alone. If it applies to the NSE and BSE main boards together, BSE treats " +
+          "its own criteria as met once NSE gives in-principle approval (BSE notice 20261202-11, note i)." },
   "BSE>NSE": { from: "BSE SME", to: "NSE main board",
     source: "NSE master circular of 30 April 2026, section 4.2 (circular NSE/SME/61057 of 7 March 2024), in force from 1 April 2024",
     doc: ["https://nsearchives.nseindia.com/content/circulars/SME61057.zip", "NSE circular NSE/SME/61057 (ZIP file, see part B of Annexure 1)"] },
@@ -114,7 +116,7 @@ function nseOwn(d) {
     ["nse_12", "No director disqualification", "No director disqualified or debarred by any regulator."],
     ["nse_13", "No pending SCORES complaints", "No pending investor complaints in SCORES."],
     ["nse_14", "No payment defaults", "No default in interest or principal to debenture, bond or FD holders by company, promoter or subsidiary."],
-    ["nse_15", "Surveillance cooling-off", "2 months since the security came out of trade-to-trade or any surveillance action on other exchanges."],
+    ["nse_15", "Surveillance cooling-off", "2 months since the share came out of trade-to-trade or any other surveillance action by other exchanges where it is listed."],
     ["nse_16", "No material regulatory action", "No suspension of trading or similar action against company or promoter by any exchange in the past 3 years."],
   ]) manual(res, id, title, note);
   return res;
@@ -142,16 +144,17 @@ function nseOther(d) {
   R("nso_6", "Listed on SME platform", 3, "yrs", "At least 3 years on the SME platform.", d.listed_years, { source: since(d) });
   R("nso_7", "Public shareholders", 1000, "#", "At least 1,000 on the last day of the quarter before the application.",
     d.public_shareholders, { source: HOLDERS });
-  R("nso_8", "Promoter holding", 20, "%", "Promoters (3+ years in the same business) hold at least 20% of the equity.", d.promoter_holding_pct);
   for (const [id, title, note] of [
     ["nso_9", "No IBC / BIFR / NCLT proceedings", "Not referred to BIFR; no IBC proceedings admitted against the company or promoting companies; no winding-up petition admitted by NCLT."],
-    ["nso_10", "Track record of 3 years", "3-year track record of the company, or of the promoters / promoting company."],
+    ["nso_10", "Track record of 3 years", "At least 3 years, of the company itself or of its promoters (then the promoters must hold 20% and have 3 years in the same business)."],
     ["nso_11", "Independent due diligence certificate", "From a peer-reviewed auditor, SEBI-registered credit rating agency or registered valuer; not older than 3 months."],
     ["nso_12", "Material litigation disclosed", "All material litigation, disputes and regulatory actions disclosed to the exchanges on time."],
-    ["nso_13", "Surveillance cooling-off", "2 months since the share came out of trade-to-trade or any other surveillance action."],
+    ["nso_13", "Surveillance cooling-off", "2 months since the share came out of trade-to-trade or any other surveillance action by the exchange where it is listed."],
     ["nso_14", "Investor grievance redressal", "A working investor grievance redressal mechanism."],
     ["nso_15", "Change in control / use of funds", "Details of any change in control and the use of funds raised from the public. NSE also asks for the PAN and DIN of the directors."],
   ]) manual(res, id, title, note);
+  // Listed for 3 years means the company itself has the 3-year track record; its promoters' record is then not needed.
+  if (d.listed_years >= 3) Object.assign(res.find((r) => r.id === "nso_10"), { status: "PASS", shown: "The company itself has been listed for 3 years or more" });
   return res;
 }
 
@@ -175,8 +178,9 @@ function bseOwn(d) {
     "At least ₹75 Cr in the immediately preceding financial year.", nw[1]);
   R("bsd_6", "Listing track record", 3, "yrs", "Listed for at least 3 years.", d.listed_years, { source: since(d) });
   R("bsd_7", "Public shareholders", 500, "#", "At least 500 in the latest shareholding pattern.", d.public_shareholders, { source: HOLDERS });
-  R("bsd_8", "Promoter holding", 20, "%", "At least 20% at application (promoter group can cover a shortfall). The result covers the 20% only: check yourself that all promoter shares are in demat form. " +
+  R("bsd_8", "Promoter holding", 20, "%", "At least 20% at application (promoter group can cover a shortfall). " +
     "Not applicable if there is no identifiable promoter.", d.promoter_holding_pct);
+  manual(res, "bsd_8b", "Promoter shareholding in demat", "100% in demat form.");
   manual(res, "bsd_9", "SEBI LODR compliance", "No outstanding non-compliance on the date of application.");
   group(res, "bsd_10", "Regulatory and insolvency bars", [
     ["bsd_10a", "No continuing SEBI debarment (company, promoters, group, directors, their companies)"],
@@ -261,7 +265,9 @@ function bseDirect(d) {
 
   R("bse_7_promoter_hold", "Promoter holding", 20, "%", "At least 20% at application; promoter group can cover a shortfall. Not applicable with " +
     "diversified holdings / no identifiable promoter for a company already listed nationwide.", d.promoter_holding_pct);
-  manual(res, "bse_8_lock_in", "Lock-in of promoter shares", "6 months from listing on BSE. Not applicable if already listed on a nationwide exchange and all other criteria are met.");
+  // The notice frees companies already listed on a nationwide exchange that meet the other criteria; every NSE company is one.
+  Object.assign(manual(res, "bse_8_lock_in", "Lock-in of promoter shares", "6 months from listing on BSE, but not for a company already listed on NSE that meets the other rules."),
+    { status: "PASS", shown: "Does not apply: already listed on NSE" });
   group(res, "bse_9", "Regulatory action", [
     ["bse_9a", "No continuing SEBI debarment (company, promoters, group, directors, their companies)"],
     ["bse_9b", "Company, promoters or directors not wilful defaulter / fraudulent borrower"],
@@ -323,13 +329,13 @@ export const SECTIONS = {
   ],
   "BSE>NSE": [
     ["Money and size", [["nso_1", "1"], ["nso_2", "2"], ["nso_3", "3", "All 3 years"], ["nso_4", "4"], ["nso_5", "5"]]],
-    ["Listing and shareholding", [["nso_6", "6"], ["nso_7", "7"], ["nso_8", "8"], ["nso_10", "9"]]],
-    ["Legal and documents", [["nso_9", "10"], ["nso_11", "11"], ["nso_12", "12"], ["nso_13", "13"], ["nso_14", "14"], ["nso_15", "15"]]],
+    ["Listing and shareholding", [["nso_6", "6"], ["nso_7", "7"], ["nso_10", "8"]]],
+    ["Legal and documents", [["nso_9", "9"], ["nso_11", "10"], ["nso_12", "11"], ["nso_13", "12"], ["nso_14", "13"], ["nso_15", "14"]]],
   ],
   "BSE>BSE": [
     ["Money and size", [["bsd_1", "1"], ["bsd_2", "2"], ["bsd_3", "3"], ["bsd_4", "4", "Every year"], ["bsd_5", "5"]]],
-    ["Listing and shareholding", [["bsd_6", "6"], ["bsd_7", "7"], ["bsd_8", "8"]]],
-    ["Legal and compliance", [["bsd_9", "9"], ["bsd_10", "10", "All required"], ["bsd_11", "11"], ["bsd_12", "12", "All required"]]],
+    ["Listing and shareholding", [["bsd_6", "6"], ["bsd_7", "7"], ["bsd_8", "8"], ["bsd_8b", "9"]]],
+    ["Legal and compliance", [["bsd_9", "10"], ["bsd_10", "11", "All required"], ["bsd_11", "12"], ["bsd_12", "13", "All required"]]],
   ],
   "NSE>BSE": [
     ["Either / or: Option A or Option B is enough", [["bse_2", "2+3", "Either / or"]]],
@@ -397,6 +403,7 @@ export const DIFFERENCES = [
     "NSE>BSE": ["₹1 Cr or more in each of 3 years.", "bse_5"], "BSE>BSE": ["₹75 Cr or more.", "bsd_5"] }],
   ["Net tangible assets", { "NSE>BSE": ["₹3 Cr or more in each of 3 years, not over half in cash and investments.", "bse_6"] }],
   ["Public shareholders", { "NSE>NSE": ["500 or more.", "nse_6"], "BSE>NSE": ["1,000 or more.", "nso_7"], "NSE>BSE": ["1,000 or more.", "bse_13"], "BSE>BSE": ["500 or more.", "bsd_7"] }],
+  ["Promoter holding", { "NSE>NSE": ["20% or more.", "nse_7"], "NSE>BSE": ["20% or more.", "bse_7_promoter_hold"], "BSE>BSE": ["20% or more.", "bsd_8"] }],
   ["Promoter holding vs listing day", { "NSE>NSE": ["Still hold 50% of listing-day shares.", "nse_9"] }],
   ["Due diligence certificate", { "BSE>NSE": ["Needed, not older than 3 months.", "nso_11"] }],
   ["Business consistency", { "NSE>BSE": ["Same business for 3 years.", "bse_16"] }],

@@ -118,6 +118,9 @@ thead th { font-size: 13px; color: var(--soft); font-weight: normal; border-bott
 .diff th[scope], .figures th[scope] { font-weight: bold; }
 .diff .none { color: var(--soft); }
 .diff td { font-size: 15px; }
+.way { border: 1px solid var(--line); padding: 14px 16px; margin: 14px 0; }
+.way h3, .way > summary { font-size: 18px; font-weight: bold; margin: 0; color: var(--navy); }
+.way > summary { cursor: pointer; } .way p { margin: 8px 0 0; } .way .verdict { margin-top: 14px; }
 .either-head { font-weight: bold; margin: 0 0 6px; }
 .choice { border: 1px solid var(--line); padding: 10px 12px; }
 .choice h4 { margin: 0; font-size: 15px; color: var(--navy); }

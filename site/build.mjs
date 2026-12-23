@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync } from "no
 import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { esc, fmt, mark, routeView, differences, history, inWords, verdictText, check, verdict, longDate, ROUTES } from "./render.js";
+import { esc, fmt, mark, routeView, differences, history, inWords, verdictText, check, verdict, longDate, ROUTES, bseWays } from "./render.js";
 import { companyBody, gaps } from "./company.js";
 import { listing, watched, since, given, ruleData } from "./bse-check.js";
 
@@ -74,12 +74,12 @@ function search(label, big) {
 // ── One page per NSE SME company ────────────────────────────────────────────
 const answers = new Map();
 for (const d of list) {
-  const own = verdict("NSE>NSE", check("NSE>NSE", d)), direct = verdict("NSE>BSE", check("NSE>BSE", d));
-  answers.set(d.symbol, { own, direct });
+  const ways = bseWays(d), { own, direct, best } = ways;
+  answers.set(d.symbol, ways);
   const short = (v) => v.kind === "FAIL" ? `${v.failed.length} failed` : `none failed, ${v.open.length} to check`;
   page(`company/${d.symbol}/index.html`, {
     title: `${d.name} (${d.symbol}): can it move to the main board?`,
-    description: `${d.name}, NSE SME. NSE main board: ${short(own)}. BSE main board: ${short(direct)}. Every migration rule listed, and checked where published figures exist.`,
+    description: `${d.name}, NSE SME. NSE main board: ${short(own)}. BSE main board: ${best === "together" ? "possible together with NSE" : best ? `direct listing, ${short(direct)}` : "not now"}. Every migration rule listed, and checked where published figures exist.`,
     body: companyBody(d),
     ...(API && gaps(d).length && { scripts: `<script type="module" src="{a}fill.js"></script>` }),
   });
@@ -89,6 +89,10 @@ for (const d of list) {
 // ── Home: every NSE SME company, closest to qualifying first ────────────────
 const cell = (v) => v.kind === "FAIL" ? `<span class="res fail">${v.failed.length} failed</span>`
   : v.kind === "PASS" ? `<span class="res pass">All passed</span>` : `<span class="res manual">None failed, ${v.open.length} to check</span>`;
+// BSE: together with NSE when no NSE rule failed, else direct listing (BSE alone).
+const bseCell = (a) => a.best === "together" ? `${cell(a.own)}<span class="sym">together with NSE</span>` : a.best ? `${cell(a.direct)}<span class="sym">by direct listing</span>`
+  : `<span class="res fail">Not now</span><span class="sym">failed: ${a.own.failed.length} NSE, ${a.direct.failed.length} direct listing</span>`;
+const bseFailed = (a) => a.best ? 0 : Math.min(a.own.failed.length, a.direct.failed.length);
 const rank = (d) => { const a = answers.get(d.symbol); return [a.own.failed.length, a.own.open.length, a.direct.failed.length, -(d.avg_mcap_3m_nse_cr || 0)]; };
 const sorted = [...list].sort((a, b) => { const x = rank(a), y = rank(b); return x.map((v, i) => v - y[i]).find((n) => n) || 0; });
 const usual = answers.get(sorted[0].symbol).own.open.length; // the example in the key matches the first row
@@ -108,7 +112,7 @@ ${search("Name, symbol or BSE code", true)}
 <div class="tools"><label>Show <select id="filter"><option value="all">all companies</option><option value="nse">none failed for NSE main board</option><option value="bse">none failed for BSE main board</option><option value="age">listed for 3 years or more</option></select></label>
 <label>Sort by <select id="sort"><option value="best">fewest failed, NSE main board</option><option value="bse">fewest failed, BSE main board</option><option value="size">highest market cap</option><option value="age">oldest listing</option><option value="name">name, A to Z</option></select></label><span id="count" role="status"></span></div>
 <table class="list"><thead><tr><th>Company</th><th>Listed since</th><th class="n">Average market cap, 3 months</th><th>Move to NSE main board</th><th>Move to BSE main board</th></tr></thead><tbody>
-${sorted.map((d) => { const a = answers.get(d.symbol); return `<tr data-size="${Math.round(d.avg_mcap_3m_nse_cr || 0)}" data-listed="${d.first_trade_date || "9"}"${d.listed_years >= 3 ? " data-old" : ""} data-nse="${a.own.failed.length}" data-bse="${a.direct.failed.length}"><td><a href="company/${encodeURIComponent(d.symbol)}/">${esc(d.name)}</a><span class="sym">${esc(d.symbol)}</span></td><td>${d.first_trade_date ? longDate(d.first_trade_date) : "Not found"}</td><td class="n">${d.avg_mcap_3m_nse_cr ? fmt(d.avg_mcap_3m_nse_cr, "Cr", 0) : "Not found"}</td><td>${cell(a.own)}</td><td>${cell(a.direct)}</td></tr>`; }).join("\n")}
+${sorted.map((d) => { const a = answers.get(d.symbol); return `<tr data-size="${Math.round(d.avg_mcap_3m_nse_cr || 0)}" data-listed="${d.first_trade_date || "9"}"${d.listed_years >= 3 ? " data-old" : ""} data-nse="${a.own.failed.length}" data-bse="${bseFailed(a)}"><td><a href="company/${encodeURIComponent(d.symbol)}/">${esc(d.name)}</a><span class="sym">${esc(d.symbol)}</span></td><td>${d.first_trade_date ? longDate(d.first_trade_date) : "Not found"}</td><td class="n">${d.avg_mcap_3m_nse_cr ? fmt(d.avg_mcap_3m_nse_cr, "Cr", 0) : "Not found"}</td><td>${cell(a.own)}</td><td>${bseCell(a)}</td></tr>`; }).join("\n")}
 </tbody></table>
 <button class="more" type="button">Show more companies</button>`,
 });
@@ -185,7 +189,7 @@ ${field("mcap", "Average market cap, 3 months, ₹ Cr", "Average closing price o
 page("compare/index.html", {
   title: "NSE and BSE main board migration rules compared",
   description: "The four ways an SME company can move to a main board, and the main differences between their rules.",
-  body: `<h1>NSE and BSE rules compared</h1><p>An SME company can move to the main board of either exchange, so there are four sets of rules. The main differences are shown. Paid-up capital of ₹10 Cr, 3 years of listing and 20% promoter holding are the same everywhere. Smaller differences (complaints, audit remarks, lock-in, surveillance) are in the full rule list of each route.</p><p>An NSE SME company that meets the NSE rules can apply to NSE and BSE together; BSE then accepts NSE's in-principle approval.</p>${differences(Object.keys(ROUTES))}`,
+  body: `<h1>NSE and BSE rules compared</h1><p>An SME company can move to the main board of either exchange, so there are four sets of rules. The main differences are shown. Paid-up capital of ₹10 Cr and 3 years of listing are the same everywhere. Smaller differences (complaints, audit remarks, lock-in, surveillance) are in the full rule list of each route.</p><p><b>An NSE SME company has two ways to the BSE main board.</b> It can apply to NSE and BSE together: BSE then treats its own criteria as met once NSE gives in-principle approval, so only the NSE rules count. Or it can go to BSE alone, which BSE calls direct listing. The ₹1,000 Cr market cap belongs only to direct listing.</p>${differences(Object.keys(ROUTES))}`,
 });
 
 page("rules/index.html", {

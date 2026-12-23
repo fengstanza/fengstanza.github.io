@@ -90,8 +90,7 @@ const WHERE = [ // [rule id, where to look]; ex is the exchange the company is l
   [/^(bsd_10c|bse_9c)$/, () => "ask each promoter and director for a written confirmation."],
   [LODR, (ex) => `look for late filings and fines in the company's ${NEWS[ex]}. The company secretary can confirm it.`],
   [/^(bsd_12c|bse_17)$/, () => "the auditor's report in the latest annual report. Look for the words “qualified opinion” and “going concern”."],
-  [/^bse_10$/, () => `the latest ${PATTERN.NSE} has a column for shares held in demat form.`],
-  [/^bse_8_lock_in$/, () => "nothing to look up now. It is a condition for the promoters after the move."],
+  [/^(bse_10|bsd_8b)$/, (ex) => `the latest ${PATTERN[ex]} has a column for shares held in demat form.`],
   [/^bse_16$/, () => "compare the business and its share of revenue in the last 3 annual reports."],
   [/^bse_14b$/, () => "the company gets this certificate from a credit rating agency (CRA) or its auditor."],
   [/^bse_4c_name$/, () => `the company's ${NEWS.NSE}. With no name change in the last year, this point does not apply.`],
@@ -236,18 +235,38 @@ function details(v, x) {
   return out;
 }
 
+/** The two ways of an NSE SME company to the BSE main board. `best` is the way with no failed rule: "together", "alone" or "". */
+export function bseWays(d) {
+  const own = verdict("NSE>NSE", check("NSE>NSE", d)), direct = verdict("NSE>BSE", check("NSE>BSE", d));
+  return { own, direct, best: own.kind !== "FAIL" ? "together" : direct.kind !== "FAIL" ? "alone" : "" };
+}
+
+export const waysText = (w) => {
+  const v = w.best === "together" ? w.own : w.direct, left = v.kind === "PASS" ? "every rule passed" : `nothing failed, ${plural(v.open.length, "rule", "rules")} left to check`;
+  return w.best === "together" ? `May be possible together with NSE: ${left}` : w.best === "alone" ? `May be possible by direct listing: ${left}` : "Not eligible now: neither way is open";
+};
+
+/** The BSE tab of an NSE SME company: both ways, each with its own answer. */
+export function bseView(d) {
+  const w = bseWays(d), bad = w.own.failed.length, note = "BSE notice 20261202-11, note (i)";
+  return `<div class="verdict ${w.best ? "manual" : "fail"}"><p class="answer">${waysText(w)}</p><p>There are two ways to the BSE main board. One is enough.</p></div>
+<section class="way"><h3>Way 1: NSE and BSE main boards together</h3>
+<p>The company applies to both main boards at the same time. Once NSE gives its in-principle approval, BSE treats its own criteria as met. <b>Only the NSE rules count, and there is no ₹1,000 Cr rule.</b></p>
+<p><span class="res ${bad ? "fail" : w.own.kind === "PASS" ? "pass" : "manual"}">${bad ? `Not open now: ${plural(bad, "NSE rule", "NSE rules")} failed` : w.own.kind === "PASS" ? "Open: every NSE rule passed" : `May be open: no NSE rule failed, ${w.own.open.length} left to check`}</span>. See the NSE main board tab.</p>
+<p class="small">Rule used: ${note}, in force from 2 December 2026.</p></section>
+<div class="or-line"><span>OR</span></div>
+<details class="way"${w.best === "together" ? "" : " open"}><summary>Way 2: BSE main board alone (direct listing). <span class="res ${w.direct.kind.toLowerCase()}">${w.direct.kind === "FAIL" ? `${plural(w.direct.failed.length, "rule", "rules")} failed` : `None failed, ${w.direct.open.length} to check`}</span></summary>
+<p>For a company that goes to BSE without the NSE main board. Here BSE asks for ₹1,000 Cr market cap with enough trading, or ₹100 Cr revenue in each of the last 3 years.</p>
+${routeView("NSE>BSE", d, "Direct listing. ")}</details>`;
+}
+
 /** The full answer for one route: verdict, filters and the rule table. */
-export function routeView(route, data) {
+export function routeView(route, data, title = "") {
   const results = check(route, data), v = verdict(route, results), info = ROUTES[route];
   const by = Object.fromEntries(results.map((r) => [r.id, r])), x = { d: data, ex: route.slice(0, 3), results };
-  let other = "";
-  if (info.note) { // the second way to BSE needs NSE's approval, so say how the NSE check stands
-    const bad = verdict("NSE>NSE", check("NSE>NSE", data)).failed.length;
-    other = `<p>${esc(info.note)} ${bad ? `This company does not meet ${plural(bad, "NSE rule", "NSE rules")} today, so this way is not open now.` : "No NSE rule has failed for this company so far."}</p>`;
-  }
   const button = (key, text, n) => `<button type="button" data-show="${key}"${key === "" ? ' class="on"' : ""}>${text} (${n})</button>`;
-  return `<div class="verdict ${v.kind.toLowerCase()}"><p class="answer">${verdictText(v)}</p>${details(v, x).map((t) => `<p>${t}</p>`).join("")}</div>
-${other}<p class="small">Rules used: ${esc(info.source)}.${info.doc ? ` <a href="${esc(info.doc[0])}" target="_blank" rel="noopener">Open the full official document</a>.` : info.older ? ` <a href="${esc(info.older[0])}" target="_blank" rel="noopener">Open BSE's document of 1 March 2026</a>, the version before this notice.` : ""}${by.bse_2 ? "" : " All rules below are compulsory."}</p>
+  return `<div class="verdict ${v.kind.toLowerCase()}"><p class="answer">${title}${verdictText(v)}</p>${details(v, x).map((t) => `<p>${t}</p>`).join("")}</div>
+<p class="small">Rules used: ${esc(info.source)}.${info.doc ? ` <a href="${esc(info.doc[0])}" target="_blank" rel="noopener">Open the full official document</a>.` : info.older ? ` <a href="${esc(info.older[0])}" target="_blank" rel="noopener">Open BSE's document of 1 March 2026</a>, the version before this notice.` : ""}${by.bse_2 ? "" : " All rules below are compulsory."}</p>
 <div class="show" role="group" aria-label="Show rules">Show: ${button("", "All", v.total)} ${button("FAIL", "Failed", v.failed.length)} ${button("MANUAL", "To check", v.open.length)} ${button("PASS", "Passed", v.passed.length)}</div>
 ${SECTIONS[route].map(([name, items]) => `<section class="block"><h3>${esc(name)}</h3>
 <table class="rules"><thead><tr><th class="no">No.</th><th>Rule</th><th>Needed</th><th>Company has</th><th>Result</th></tr></thead>${items.map((i) => ruleRow(i, by, x)).join("")}</table></section>`).join("\n")}`;
@@ -296,7 +315,8 @@ export function differences(routes, data) {
   // BSE takes one of two options from NSE SME companies. Market cap, revenue and trading then share one row, so the OR is visible.
   const merged = routes.includes("NSE>BSE") ? SIZE : [];
   const first = merged.length ? `<tr><th scope="row">Market cap, revenue and trading</th>${routes.map((r) => sizeCell(r, results?.[r])).join("")}</tr>` : "";
-  const rows = DIFFERENCES.filter(([title, per]) => !merged.includes(title) && routes.some((r) => per[r])).map(([title, per]) =>
+  const differs = (per) => new Set(routes.map((r) => per[r]?.[0])).size > 1; // a rule that is the same on every route shown is left out
+  const rows = DIFFERENCES.filter(([title, per]) => !merged.includes(title) && differs(per)).map(([title, per]) =>
     `<tr><th scope="row">${esc(title)}</th>${routes.map((route) => {
       const label = `${ROUTES[route].from} to ${ROUTES[route].to}`;
       if (!per[route]) return `<td data-l="${label}" class="none">No such rule</td>`;

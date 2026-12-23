@@ -19,3 +19,5 @@ Other tests: `tests/test_figures.py` (figures with known answers), `tests/test_c
 When a circular changes a limit, edit `site/rules.js`.
 
 `server/` is a small Vercel function (project smemigration-api). It fetches one company from Screener.in when its page is opened and has gaps; `site/api.json` holds its address, and an empty address switches it off. After a change, upload the folder's files again to the same Vercel project.
+
+`tests/test_documents.py` ties every rule to its line in the official NSE and BSE documents (folder `official-documents` beside this one) and tries each limit at, under and over the number. Run it after any change to `site/rules.js`.

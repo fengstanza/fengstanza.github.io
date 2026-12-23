@@ -63,7 +63,7 @@ async function onePage() {
   const page = document.documentElement.dataset;
   const form = $("#bse-form"), out = $("#answer"), top = $("#bse-top"), opener = $("#bse-open");
   const years = form.dataset.years.split(",");
-  const ROUTES = [["bse", "BSE>BSE", "BSE main board", "pat"], ["nse", "BSE>NSE", "NSE main board", "rev"]]; // last: the field this route does not use
+  const ROUTES = [["bse", "BSE>BSE", "BSE main board", ["pat"]], ["nse", "BSE>NSE", "NSE main board", ["rev", "promoter"]]]; // last: the fields this route does not use
 
   // What can be typed. Field: where it is saved (yearly figures under their own year, so they stay right when a
   // new year starts), smallest and largest sensible value, and the message for anything else.
@@ -136,7 +136,7 @@ async function onePage() {
 
   /** Verdict of one route in words. An empty field is not a passed rule, so it is never counted as one. */
   function answer(route, unused, d) {
-    const v = verdict(route, check(route, d)), left = asked.filter((n) => n !== unused && missing(n));
+    const v = verdict(route, check(route, d)), left = asked.filter((n) => !unused.includes(n) && missing(n));
     if (v.kind === "FAIL") return { kind: "FAIL", left, text: verdictText(v), more: left.length ? still(left) : "" };
     if (!left.length) return { kind: "OPEN", left, text: verdictText(v) };
     return { kind: "NEED", left, text: `Nothing failed so far: ${left.length} ${left.length === 1 ? "figure" : "figures"} still needed`, detail: still(left) };

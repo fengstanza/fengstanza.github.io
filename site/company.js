@@ -1,23 +1,24 @@
 // The page of one NSE SME company, and how gaps are filled from Screener.in when someone opens it.
 // Used by build.mjs and, for companies with gaps, by the browser (fill.js).
-import { esc, fmt, routeView, differences, history, inWords, verdictText, check, verdict, longDate } from "./render.js";
+import { esc, fmt, routeView, bseView, bseWays, waysText, differences, history, inWords, verdictText, longDate } from "./render.js";
 
 export function companyBody(d) {
-  const own = verdict("NSE>NSE", check("NSE>NSE", d)), direct = verdict("NSE>BSE", check("NSE>BSE", d));
+  const ways = bseWays(d);
   const lastOf = (h) => { const y = Object.keys(h || {}).sort().at(-1); return y ? [h[y], y] : [null, ""]; };
   const [rev, ry] = lastOf(d.revenue_history), [eb, ey] = lastOf(d.ebitda_history), [nw, ny] = lastOf(d.net_worth_history);
   const box = (name, v, unit) => `<div><dt>${name}</dt><dd>${v === null || v === undefined ? ((d.warnings || []).length ? "Not certain" : "Not found") : fmt(v, unit)}</dd></div>`;
-  const tab = (id, title, v, on) => `<button role="tab" type="button" id="t-${id}" data-route="${id}" aria-controls="p-${id}" aria-selected="${on}" tabindex="${on ? 0 : -1}">Move to<b>${title}</b>${verdictText(v)}</button>`;
+  const tab = (id, title, text, on) => `<button role="tab" type="button" id="t-${id}" data-route="${id}" aria-controls="p-${id}" aria-selected="${on}" tabindex="${on ? 0 : -1}">Move to<b>${title}</b>${text}</button>`;
   const notes = (d.warnings || []).map((w) => `<li>${esc(w[0].toUpperCase() + w.slice(1))}.</li>`).join("");
   return `<h1>${esc(d.name)}</h1>
 <p class="where">Listed on NSE SME, symbol ${esc(d.symbol)}${d.first_trade_date ? `, since ${longDate(d.first_trade_date)} (${fmt(d.listed_years, "yrs")})` : ""}${/^S[TZ]$/.test(d.series) ? `. Now in the trade-to-trade series (${d.series})` : ""}</p>
 <dl class="facts">${box("Market cap", d.market_cap_cr, "Cr")}${box(`Revenue${ry ? `, FY ${ry}` : ""}`, rev, "Cr")}${box(`EBITDA${ey ? `, FY ${ey}` : ""}`, eb, "Cr")}${box(`Net worth${ny ? `, FY ${ny}` : ""}`, nw, "Cr")}${box("Paid-up capital", d.paid_up_capital_cr, "Cr")}${box("Promoter holding", d.promoter_holding_pct, "%")}${box("Public shareholders", d.public_shareholders, "#")}${box("Last price", d.last_close, "Rs")}</dl>
 ${notes ? `<div class="notes"><p>Please note:</p><ul>${notes}</ul></div>` : ""}
-<div class="routes" role="tablist" aria-label="Where to move">${tab("nse", "NSE main board", own, true)}${tab("bse", "BSE main board", direct, false)}</div>
+<div class="routes" role="tablist" aria-label="Where to move">${tab("nse", "NSE main board", verdictText(ways.own), true)}${tab("bse", "BSE main board", waysText(ways), false)}</div>
 <div class="panel" id="p-nse" role="tabpanel" aria-labelledby="t-nse">${routeView("NSE>NSE", d)}</div>
-<div class="panel" id="p-bse" role="tabpanel" aria-labelledby="t-bse" hidden>${routeView("NSE>BSE", d)}</div>
+<div class="panel" id="p-bse" role="tabpanel" aria-labelledby="t-bse" hidden>${bseView(d)}</div>
 <h2 id="compare">NSE or BSE: where the rules differ</h2>
-<p class="small">Paid-up capital of ₹10 Cr, 3 years of listing and 20% promoter holding are the same everywhere.</p>
+<p>The BSE column is only for a company that goes to BSE <b>alone</b> (direct listing). If it applies to NSE and BSE together, the NSE column decides for both.</p>
+<p class="small">Paid-up capital of ₹10 Cr, 3 years of listing and 20% promoter holding are the same in both.</p>
 ${differences(["NSE>NSE", "NSE>BSE"], d)}
 <h2 id="history">Financial history</h2>
 <p>${esc(inWords(d))}</p>

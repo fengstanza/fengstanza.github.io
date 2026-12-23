@@ -21,6 +21,13 @@ HIST = {"revenue_history": [100, 99.99, 100.01, 400], "ebitda_history": [0, 0.01
         "net_worth_history": [75, 74.99, 1, 0.99, 200], "tangible_assets_history": [3, 2.99, 90], "monetary_pct_history": [50, 50.01, 10]}
 
 
+# Read again line by line in the circulars on 23 December 2026; here the website follows the document, not the desktop app:
+# nso_8: 20% is part of the definition of "promoter", used only when the promoters' own track record counts (NSE/SME/61057, part B)
+# nso_10: a company listed for 3 years has the track record itself; bse_8: the lock-in does not apply to companies listed on NSE
+# bsd_8b: 100% demat is a rule of its own (BSE 20261202-11, item 8)
+NOT_LIKE_THE_APP = {"nso_8", "nso_10", "bse_8_lock_in", "bsd_8b"}
+
+
 def synthetic(n):
     rnd = random.Random(11)
     out = []
@@ -51,7 +58,8 @@ def main():
     compared, wrong = 0, []
     for d, w in zip(cases, web):
         for route, rows in exe(d).items():
-            mine = {r[0]: r for r in w[route]["rows"]}
+            mine = {r[0]: r for r in w[route]["rows"] if r[0] not in NOT_LIKE_THE_APP}
+            rows = [r for r in rows if r["id"] not in NOT_LIKE_THE_APP]
             if set(mine) != {r["id"] for r in rows}:
                 wrong.append((route, "different rules", set(mine) ^ {r["id"] for r in rows}))
                 continue
